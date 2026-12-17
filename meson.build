@@ -22,10 +22,22 @@ incdir_f2py = run_command(py,
 inc_np = include_directories(incdir_numpy, incdir_f2py)
 fortranobject_c = incdir_f2py / 'fortranobject.c'
 
+# The kernels are compiled with OpenMP when available; the thread count is set
+# at run time with OMP_NUM_THREADS. The OpenMP compile flags must reach only the
+# Fortran sources (the C compiler may not accept them), so each kernel is built
+# as a static library and only the link flags are added to the extension.
+omp_dep = dependency('openmp', language: 'fortran', required: get_option('openmp'))
+omp_link_dep = omp_dep.partial_dependency(link_args: true)
+
 # ------------------ f2py extensions (installed as sbe.<name>) ------------------
 
 foreach name : ['P_loop', 'fft_loop', 'oscillators']
   f90 = 'src' / name + '.f90'
+
+  kernel = static_library(name + '_kernel', f90,
+    dependencies: omp_dep,
+    pic: true,
+  )
 
   wrappers = custom_target(name + '_f2py',
     input: f90,
@@ -35,9 +47,11 @@ foreach name : ['P_loop', 'fft_loop', 'oscillators']
   )
 
   py.extension_module(name,
-    [f90, wrappers, fortranobject_c],
+    [wrappers, fortranobject_c],
     include_directories: inc_np,
-    dependencies: py_dep,
+    link_with: kernel,
+    link_language: 'fortran',
+    dependencies: [py_dep, omp_link_dep],
     install: true,
     subdir: 'sbe',
   )
