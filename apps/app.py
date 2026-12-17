@@ -145,7 +145,7 @@ def handle_my_custom_event(input_json):
 
     gaas = GaAs()
     bs = BandStructure3D(material=gaas)
-    energy, ans = absorption(bs, **params)
+    energy, ans, _ = absorption(bs, **params)
 
     emit('processing-finished', json.dumps({'data': 'finished processing!'}))
 

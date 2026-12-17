@@ -5,7 +5,6 @@ import sbe.constants as const
 from sbe.int_matrix import exchange
 import sbe.P_loop as P_f2py_loop
 import sbe.fft_loop as fft_f2py_loop
-import sbe.oscillators as osc
 
 
 
@@ -79,11 +78,13 @@ def polarization(fff, dim, params, bs, Ef_h, Ef_e, Tempr, V, damp, E_field, puls
                                          pulse_delay, pulse_widths, pulse_amp, e_phot)
 
     E_ft = E_field(t)
-    PSr = fft_f2py_loop.loop(E_ft, l_t, l_f, stt, t, fff,
-                             P, const.eps0, eps, Eg, const.h,
-                             const.c, n_reff)
+    PSr, PSi = fft_f2py_loop.loop(E_ft, l_t, l_f, stt, t, fff,
+                                  P, const.eps0, eps, Eg, const.h,
+                                  const.c, n_reff)
 
     # ---------------------- Visualization ----------------------
+
+    fig = None
 
     if debug:
         fig = plt.figure(figsize=(11, 7), constrained_layout=True)
@@ -127,13 +128,13 @@ def polarization(fff, dim, params, bs, Ef_h, Ef_e, Tempr, V, damp, E_field, puls
         ax1.title.set_text('Hole \n distribution')
         # ax1.axis('off')
 
-        ax5.plot(fff * const.h / const.e / 0.0042, PSr / np.max(PSr))
+        ax5.plot(fff * const.h / const.e / 0.0042, PSi / np.max(PSi))
         ax5.set_xlabel('Scaled energy (E-Eg)/Eb (a.u.)')
         ax5.set_ylabel('Absorption (a.u.)')
         plt.pause(5)
         plt.draw()
 
-    return PSr / (fff + Eg / const.h), fig
+    return PSi / (fff + Eg / const.h), fig
 
 
 def polarization_app(fff, dim, params, bs, Ef_h, Ef_e, Tempr, V, damp, E_field, pulse_widths, pulse_delay, pulse_amp, e_phot, debug):

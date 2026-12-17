@@ -48,14 +48,14 @@ class SemicondYAML(object):
         self.gamma2 = kwargs.get('gamma2', 2.06)
         self.gamma3 = kwargs.get('gamma3', 2.93)
 
-        self.gamma = 0.5 * (self.gamma2 + self.gamma2)
+        self.gamma = 0.5 * (self.gamma2 + self.gamma3)
 
         self.me = kwargs.get('me', 0.0665)
         self.me *= const.m0                                   # electrons effective mass
         self.mhh = const.m0 / (self.gamma1 - 2 * self.gamma)  # holes effective mass
         self.mlh = const.m0 / (self.gamma1 + 2 * self.gamma)  # holes effective mass
         self.mso = kwargs.get('mso', 0.172)
-        self.mso *= self.mso                                 # holes effective mass
+        self.mso *= const.m0                                 # holes effective mass
         self.mh = (self.mhh, self.mlh, self.mso)
 
         # ----------------- dielectric screening ------------------
@@ -118,7 +118,7 @@ class GaAs(object):
         self.gamma1 = 6.98
         self.gamma2 = 2.06
         self.gamma3 = 2.93
-        self.gamma = 0.5 * (self.gamma2 + self.gamma2)
+        self.gamma = 0.5 * (self.gamma2 + self.gamma3)
 
         self.me = 0.0665 * const.m0  # electrons effective mass
         self.mhh = const.m0 / (self.gamma1 - 2 * self.gamma)  # holes effective mass
@@ -367,7 +367,7 @@ def get_list(obj):
     elif isinstance(obj, str):
         if os.path.getsize(obj) > 0:
             with open(obj, 'rb') as file:
-                ans = pickle.load(obj)
+                ans = pickle.load(file)
             return ans
     else:
         raise ValueError('Wrong band structure data')

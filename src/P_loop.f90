@@ -76,6 +76,9 @@ Subroutine loop(dim, l_t, l_k, t, k, stt, stk, omega, PEg, exce, ne, nh, &
     !f2py depend(l_t, l_k) nh_k
 
 
+    pp = (0.0_DP, 0.0_DP)
+    P = (0.0_DP, 0.0_DP)
+
     Do j1 = 1, l_k
         ne_k(1, j1) = ne(j1)
         nh_k(1, j1) = nh(j1)
@@ -107,7 +110,7 @@ Subroutine loop(dim, l_t, l_k, t, k, stt, stk, omega, PEg, exce, ne, nh, &
 
             kk2 = Cmplx(0.0_DP, -1.0_DP) * (omega(j1) - PEg / h - exce(j1) / h) &
                     * (pp(j2 - 1, j1) + stt * kk1 / 2.0_DP)&
-                    + Cmplx(0.0_DP, -1.0_DP) * ( (ne_k(j2-1, j1) + 0.5 * mm1) + (nh_k(j2-1, j1) +0.5*nn1) - 1.0) &
+                    + Cmplx(0.0_DP, -1.0_DP) * ( (ne_k(j2-1, j1) + 0.5_DP * stt * mm1) + (nh_k(j2-1, j1) + 0.5_DP * stt * nn1) - 1.0) &
                             * (mu(j1) * Ef2 + A(j1)) / h &
                             - Damp * (pp(j2 - 1, j1) + stt * kk1 / 2.0_DP) / h
             mm2 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk1 / 2.0_DP) * Conjg((mu(j1) * Ef2 + A(j1)) / h))
@@ -116,7 +119,7 @@ Subroutine loop(dim, l_t, l_k, t, k, stt, stk, omega, PEg, exce, ne, nh, &
 
             kk3 = Cmplx(0.0_DP, -1.0_DP) * (omega(j1) - PEg / h - exce(j1) / h) &
                     * (pp(j2 - 1, j1) + stt * kk2 / 2.0_DP)&
-                    + Cmplx(0.0_DP, -1.0_DP) * ((ne_k(j2-1, j1) + 0.5*mm2) + (nh_k(j2-1, j1) +0.5*nn2) - 1.0) &
+                    + Cmplx(0.0_DP, -1.0_DP) * ((ne_k(j2-1, j1) + 0.5_DP * stt * mm2) + (nh_k(j2-1, j1) + 0.5_DP * stt * nn2) - 1.0) &
                             * (mu(j1) * Ef3 + A(j1)) / h &
                     - damp * (pp(j2 - 1, j1) + stt * kk2 / 2.0_DP) / h
             mm3 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk2 / 2.0_DP) * Conjg((mu(j1) * Ef3 + A(j1)) / h))
@@ -124,7 +127,7 @@ Subroutine loop(dim, l_t, l_k, t, k, stt, stk, omega, PEg, exce, ne, nh, &
             
             kk4 = Cmplx(0.0_DP, -1.0_DP) * (omega(j1) - PEg / h - exce(j1) / h) &
                     * (pp(j2 - 1, j1) + stt * kk3)&
-                    + Cmplx(0.0_DP, -1.0_DP) * ((ne_k(j2-1, j1) + mm3) + (nh_k(j2-1, j1)+ nn3) - 1.0) &
+                    + Cmplx(0.0_DP, -1.0_DP) * ((ne_k(j2-1, j1) + stt * mm3) + (nh_k(j2-1, j1)+ stt * nn3) - 1.0) &
                             * (mu(j1) * Ef4 + A(j1)) / h &
                     - damp * (pp(j2 - 1, j1) + stt * kk3) / h
             mm4 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk3) * Conjg((mu(j1) * Ef4 + A(j1)) / h))

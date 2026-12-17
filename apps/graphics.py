@@ -4,19 +4,16 @@ from bokeh.layouts import layout
 from bokeh.palettes import PiYG, Magma, Spectral
 
 
-plot.output_backend = "svg"
-
-
 def make_fig(t, fff, max_k, absorb, real_sig, imag_sig, real_pol, imag_pol, pp, ne_k, nh_k):
 
     ax6 = figure(x_axis_label='Time (ps)', y_axis_label='Pump signal (a.u.)',
-                 plot_width=370, plot_height=190)
+                 width=370, height=190)
     ax6.line(t, real_sig)              # t / 1e-12, np.real(E_ft) / np.max(np.abs(E_ft))
     ax6.line(t, imag_sig)              # t / 1e-12, np.imag(E_ft) / np.max(np.abs(E_ft))
     ax6.toolbar.logo = None
 
     ax4 = figure(x_axis_label='Time (ps)', y_axis_label='Polarization (a.u.)',
-                 plot_width=370, plot_height=190)
+                 width=370, height=190)
     ax4.line(t, real_pol)  # t / 1e-12, np.real(P) / np.max(np.abs(P))
     ax4.line(t, imag_pol)   # t / 1e-12, np.imag(P) / np.max(np.abs(P))
     ax4.toolbar.logo = None
@@ -43,7 +40,7 @@ def make_fig(t, fff, max_k, absorb, real_sig, imag_sig, real_pol, imag_pol, pp, 
     ax1.toolbar.logo = None
 
     ax5 = figure(x_axis_label='Scaled energy (E-Eg)/Eb (a.u.)', y_axis_label='Absorption (a.u.)',
-                 plot_width=370, plot_height=190)
+                 width=370, height=190)
     ax5.line(fff, absorb)   # fff * const.h / const.e / 0.0042, PSr / np.max(PSr)
     ax5.toolbar.logo = None
 
