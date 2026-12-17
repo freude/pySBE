@@ -1,7 +1,10 @@
 from __future__ import absolute_import
-from pkg_resources import get_distribution
+from importlib.metadata import version, PackageNotFoundError
 
-# __version__ = get_distribution('pysbe').version
+try:
+    __version__ = version('pySBE')
+except PackageNotFoundError:
+    __version__ = 'unknown'
 __author__ = "Mike Klymenko"
 __email__ = "mike.klymenko@rmit.edu.au"
 

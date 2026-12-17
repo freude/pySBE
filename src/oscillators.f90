@@ -88,21 +88,21 @@ subroutine oscillators(t, l_t, k, l_k, omega, ne, nh, mu, damp, V, pulse_d, puls
             nn1 = 2.0 * imag(pp(j2 - 1, j1) * conjg((mu(j1) * Ef1 + A(j1)) / h))
 
             kk2 = j_cmplx * omega(j1) * (pp(j2 - 1, j1) + stt * kk1 / 2.0_dp)&
-                    + j_cmplx * ((ne_k(j2 - 1, j1) + 0.5 * mm1) + (nh_k(j2 - 1, j1) + 0.5 * nn1) - 1.0) &
+                    + j_cmplx * ((ne_k(j2 - 1, j1) + 0.5_DP * stt * mm1) + (nh_k(j2 - 1, j1) + 0.5_DP * stt * nn1) - 1.0) &
                             * (mu(j1) * Ef2 + A(j1)) / h &
                     - Damp * (pp(j2 - 1, j1) + stt * kk1 / 2.0_dp)
             mm2 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk1 / 2.0_dp) * conjg((mu(j1) * Ef2 + A(j1)) / h))
             nn2 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk1 / 2.0_dp) * conjg((mu(j1) * Ef2 + A(j1)) / h))
 
             kk3 = j_cmplx * omega(j1) * (pp(j2 - 1, j1) + stt * kk2 / 2.0_dp)&
-                    + j_cmplx * ((ne_k(j2 - 1, j1) + 0.5 * mm2) + (nh_k(j2 - 1, j1) + 0.5 * nn2) - 1.0) &
+                    + j_cmplx * ((ne_k(j2 - 1, j1) + 0.5_DP * stt * mm2) + (nh_k(j2 - 1, j1) + 0.5_DP * stt * nn2) - 1.0) &
                             * (mu(j1) * Ef3 + A(j1)) / h &
                     - damp * (pp(j2 - 1, j1) + stt * kk2 / 2.0_dp)
             mm3 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk2 / 2.0_dp) * conjg((mu(j1) * Ef3 + A(j1)) / h))
             nn3 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk2 / 2.0_dp) * conjg((mu(j1) * Ef3 + A(j1)) / h))
 
             kk4 = j_cmplx * omega(j1) * (pp(j2 - 1, j1) + stt * kk3)&
-                    + j_cmplx * ((ne_k(j2 - 1, j1) + mm3) + (nh_k(j2 - 1, j1) + nn3) - 1.0) &
+                    + j_cmplx * ((ne_k(j2 - 1, j1) + stt * mm3) + (nh_k(j2 - 1, j1) + stt * nn3) - 1.0) &
                             * (mu(j1) * Ef4 + A(j1)) / h &
                     - damp * (pp(j2 - 1, j1) + stt * kk3)
             mm4 = 2.0 * imag((pp(j2 - 1, j1) + stt * kk3) * conjg((mu(j1) * Ef4 + A(j1)) / h))

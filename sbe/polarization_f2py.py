@@ -55,11 +55,6 @@ def polarization(fff, dim, params, bs, Ef_h, Ef_e, Tempr, V, E_field, pulse_widt
     pp, ne_k, nh_k = osc.oscilators(t, l_t, k, l_k, omega, ne, nh, mu, damp, V,
                                     pulse_delay, pulse_widths, pulse_amp, e_phot)
 
-        (dim, l_t, l_k, t, k, stt, stk,
-                     omega, Eg, exce, ne, 1.0 - nh,
-                     mu, damp, const.h, V,
-                     pulse_delay, pulse_widths, pulse_amp)
-
     # Read the arrays from the drive which are saved by the above Fortran Routine.
 
     pp_real = np.transpose((np.fromfile('pp_real', dtype='float64')).reshape(l_k, l_t))
@@ -71,8 +66,8 @@ def polarization(fff, dim, params, bs, Ef_h, Ef_e, Tempr, V, E_field, pulse_widt
     P = P_real + 1j * P_imag
 
     E_ft = E_field(t)
-    ES = np.zeros(l_f, dtype=np.complex)
-    PS = np.zeros(l_f, dtype=np.complex)
+    ES = np.zeros(l_f, dtype=complex)
+    PS = np.zeros(l_f, dtype=complex)
     PSr = np.zeros(l_f)
 
     for j in range(l_f):
