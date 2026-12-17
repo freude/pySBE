@@ -1,0 +1,2 @@
+option('openmp', type: 'feature', value: 'auto',
+       description: 'Parallelize the Fortran kernels over k with OpenMP')

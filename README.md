@@ -14,6 +14,12 @@ The Fortran kernels are compiled with f2py during installation, so a Fortran com
 pip install .
 ```
 
+The kernels are parallelized with OpenMP when the compiler supports it; set the number of threads with `OMP_NUM_THREADS`. Grids with fewer than 256 k points run serially, since there the thread synchronization costs more than it saves. To build without OpenMP:
+
+```bash
+pip install . -Csetup-args=-Dopenmp=disabled
+```
+
 Add the `app` extra to install the dependencies of the web interface:
 
 ```bash
