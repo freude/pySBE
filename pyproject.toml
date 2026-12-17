@@ -1,0 +1,39 @@
+[build-system]
+build-backend = "mesonpy"
+requires = [
+    "meson-python>=0.15",
+    "meson>=1.1",
+    "ninja",
+    "numpy>=2.0",
+]
+
+[project]
+name = "pySBE"
+dynamic = ["version"]  # taken from project() in meson.build
+description = "Semiconductor Bloch equations solver"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Mykhailo Klymenko", email = "mike.klymenko@rmit.edu.au" },
+    { name = "Rajavardhan Talashila" },
+]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.25",
+    "scipy>=1.10",
+    "matplotlib",
+    "PyYAML",
+    "pyfiglet",
+]
+
+[project.optional-dependencies]
+app = [
+    "bokeh>=3",
+    "eventlet",
+    "Flask",
+    "Flask-SocketIO",
+    "WTForms",
+]
+
+[project.urls]
+Homepage = "https://github.com/freude/pySBE"
