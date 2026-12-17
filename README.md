@@ -33,6 +33,16 @@ pip install meson-python meson ninja numpy
 pip install --no-build-isolation -e .
 ```
 
+## Web interface
+
+With the `app` extra installed, start the web interface and open http://127.0.0.1:5000:
+
+```bash
+pysbe-app
+```
+
+Edit the simulation and material parameters, run the simulation and inspect the absorption spectrum, the pump pulse and polarization in time, and the k-resolved polarization and carrier densities. Ticking "Overlay previous spectra" keeps earlier spectra on the plot for comparison, for example with and without the Coulomb interaction. Use `--port` to pick another port (on macOS, port 5000 may be taken by AirPlay) and `--no-browser` to skip opening a browser window.
+
 ## References
 
 1. Koch S.W., Chow W.W., Semiconductor-Laser Fundamentals: Physics of the Gain Materials, Springer (1999)

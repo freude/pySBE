@@ -2,8 +2,6 @@ bokeh
 click
 cycler
 Flask
-Flask-SocketIO
-Flask-WTF
 itsdangerous
 Jinja2
 kiwisolver
@@ -15,12 +13,9 @@ Pillow
 pyfiglet
 pyparsing
 python-dateutil
-python-engineio
-python-socketio
 PyYAML
 scipy
 six
 tornado
 typing-extensions
 Werkzeug
-WTForms
