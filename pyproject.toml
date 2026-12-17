@@ -29,11 +29,11 @@ dependencies = [
 [project.optional-dependencies]
 app = [
     "bokeh>=3",
-    "eventlet",
-    "Flask",
-    "Flask-SocketIO",
-    "WTForms",
+    "Flask>=2.2",
 ]
+
+[project.scripts]
+pysbe-app = "apps.app:main"
 
 [project.urls]
 Homepage = "https://github.com/freude/pySBE"

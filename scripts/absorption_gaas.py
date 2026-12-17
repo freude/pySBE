@@ -1,4 +1,5 @@
 import logging
+from functools import lru_cache
 import numpy as np
 import matplotlib.pyplot as plt
 from sbe.constants import h, e
@@ -68,6 +69,18 @@ betha:     204      # meV
 """
 
 
+@lru_cache(maxsize=8)
+def coulomb_matrix(k_max, l_k, eps, dim):
+    """
+    Coulomb matrix on the grid np.linspace(0, k_max, l_k), cached because it
+    is the most expensive step of a run and is reused for repeated runs.
+    """
+
+    V = int_matrix(np.linspace(0, k_max, l_k), eps, dim=dim)
+    V.flags.writeable = False
+    return V
+
+
 def absorption(bs, cc=True, **kwargs):
     """
     Computes absorption spectra
@@ -114,7 +127,7 @@ def absorption(bs, cc=True, **kwargs):
 
     # V = 0.5e-29*int_matrix(wave_vector, bs.mat.eps, dim=dim)
     if cc:
-        V = int_matrix(wave_vector, bs.mat.eps, dim=bs.dim)
+        V = coulomb_matrix(k_max, l_k, bs.mat.eps, bs.dim)
     else:
         V = np.zeros((l_k, l_k))
 
@@ -151,7 +164,8 @@ def absorption(bs, cc=True, **kwargs):
                                    e_field, pulse_widths, pulse_delay, pulse_amp, e_phot,
                                    debug=verbosity)
 
-                np.save('ps' + str(j1) + str(j2) + '_17_18.npy', ps1)
+                if save:
+                    np.save('ps' + str(j1) + str(j2) + '_17_18.npy', ps1)
 
             ps1 = 2.0 * ps1
             ps1 = np.nan_to_num(ps1)

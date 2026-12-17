@@ -1,73 +1,112 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    {{ js_resources|indent(4)|safe }}
-    {{ css_resources|indent(4)|safe }}
-    {{ plot_script|indent(4)|safe }}
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='styles/index.css') }}">
-    <h1>pySBE</h1>
-    <h2>The case of two parabolic bands</h2>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>pySBE</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/index.css') }}">
+    <script>
+        // apply the saved theme before the page paints
+        try {
+            const theme = localStorage.getItem('pysbe-theme');
+            if (theme) document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+    </script>
+    {{ bokeh_js|safe }}
 </head>
 
 <body>
 
-<button id="long-running-operation">Process data</button>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js" integrity="sha512-q/dWJ3kcmjBLU4Qc47E4A9kTB4m3wuTY7vkFJDTZKjTs8jhyGQnaUrxa0Ytd0ssMZhbNua9hE+E7Qv1j+DyZwA==" crossorigin="anonymous"></script>
-<script type="text/javascript" charset="utf-8">
-    var socket = io.connect('http://' + document.domain + ':' + location.port);
-
-    let button = document.getElementById('long-running-operation');
-
-    button.addEventListener('click', () => {
-      socket.emit('long-running-event', {data: 'process data'});
-    });
-
-    socket.on('processing-finished', function (data) {
-      alert(JSON.parse(data).data)
-    });
-
-</script>
-<br/>
-<br/>
-
-<div class="row">
-    <div class="column.left">
-        <label class="txt"> Status:</label> {{status}}
-        <br/>
-        <br/>
-        <form methods=['GET',
-        'POST'] action="/save">
-        {{ form.csrf_token }}
-        {{ form.config.label }} <br/>
-        {{ form.config() }} <br/>
-        <br/>
-        {{ form.mat_param.label }} <br/>
-        {{ form.mat_param() }} <br/>
-        <br/>
-        <input type=submit value="Update"/>
-        </form>
-
+<header class="topbar">
+    <div class="brand">
+        <span class="logo">pySBE</span>
+        <span class="tagline">Semiconductor Bloch equations · two parabolic bands</span>
     </div>
+    <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch between light and dark theme" title="Switch theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M12 3a9 9 0 1 0 0 18V3z"/>
+            <circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+    </button>
+</header>
 
-    <div class="column.right">
-        <input type="checkbox" name="Hold on" value="{{form.checkbox}}">
-        <label class="txt"> Hold on </label>
-        <br/>
-        <br/>
-        {{ plot_div|safe }}
+<main class="layout">
 
-<!--        <img src="/matplot-as-image-{{num_x_points}}.png"-->
-<!--             alt="random points as png"-->
-<!--             height="500"-->
-<!--        >-->
+    <aside class="panel controls">
+        <div class="tabs" role="tablist" aria-label="Parameters">
+            <button role="tab" type="button" id="tab-config" aria-controls="config" aria-selected="true">Simulation</button>
+            <button role="tab" type="button" id="tab-material" aria-controls="material" aria-selected="false" tabindex="-1">Material</button>
+        </div>
 
-<!--        <h3>Plot as a SVG</h3>-->
-<!--        <img src="/matplot-as-image-{{num_x_points}}.svg"-->
-<!--             alt="random points as svg"-->
-<!--             height="200"-->
-<!--        >-->
-    </div>
-</div>
+        <textarea id="config" class="editor" role="tabpanel" aria-labelledby="tab-config"
+                  spellcheck="false" autocomplete="off">{{ config }}</textarea>
+        <textarea id="material" class="editor" role="tabpanel" aria-labelledby="tab-material"
+                  spellcheck="false" autocomplete="off" hidden>{{ material }}</textarea>
 
+        <div class="actions">
+            <button id="run" class="button primary" type="button">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="label">Run simulation</span>
+            </button>
+            <button id="reset" class="button" type="button" title="Restore the default parameters">Reset</button>
+        </div>
+        <p class="hint">Ctrl / ⌘ + Enter runs the simulation from the editor.</p>
+
+        <label class="check">
+            <input type="checkbox" id="hold">
+            <span>Overlay previous spectra</span>
+        </label>
+        <button id="clear" class="link-button" type="button" hidden>Clear overlays</button>
+
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+    </aside>
+
+    <section class="results" aria-label="Results">
+
+        <div class="stats">
+            <div class="stat"><span class="stat-label">Band gap at T</span><span class="stat-value" id="stat-gap">—</span></div>
+            <div class="stat"><span class="stat-label">Exciton Rydberg</span><span class="stat-value" id="stat-rydberg">—</span></div>
+            <div class="stat"><span class="stat-label">Exciton Bohr radius</span><span class="stat-value" id="stat-bohr">—</span></div>
+            <div class="stat"><span class="stat-label">Strongest peak</span><span class="stat-value" id="stat-peak">—</span></div>
+            <div class="stat"><span class="stat-label">Run time</span><span class="stat-value" id="stat-time">—</span></div>
+        </div>
+
+        <article class="card">
+            <header class="card-header">
+                <h2>Absorption spectrum</h2>
+                <span class="card-meta" id="meta-spectrum"></span>
+            </header>
+            <div id="plot-spectrum" class="plot plot-tall"><p class="empty">Run a simulation to see the spectrum.</p></div>
+        </article>
+
+        <article class="card">
+            <header class="card-header">
+                <h2>Pump pulse and macroscopic polarization</h2>
+            </header>
+            <div id="plot-time" class="plot"><p class="empty">No data yet.</p></div>
+        </article>
+
+        <div class="grid-2">
+            <article class="card">
+                <header class="card-header">
+                    <h2>Microscopic polarization</h2>
+                    <span class="card-meta">Re p<sub>k</sub>(t)</span>
+                </header>
+                <div id="plot-polarization" class="plot"><p class="empty">No data yet.</p></div>
+            </article>
+            <article class="card">
+                <header class="card-header">
+                    <h2>Excited carriers</h2>
+                    <span class="card-meta">n<sub>k</sub>(t) − n<sub>k</sub>(0)</span>
+                </header>
+                <div id="plot-density" class="plot"><p class="empty">No data yet.</p></div>
+            </article>
+        </div>
+
+    </section>
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
-
 </html>
